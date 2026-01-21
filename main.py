@@ -12,6 +12,7 @@ from PySide6.QtCore import (
     QObject,
     QPersistentModelIndex,
     Qt,
+    QTimer,
     QUrl,
     Signal,
     Slot,
@@ -75,7 +76,6 @@ class TableModel(QAbstractTableModel):
 
 
 class Backend(QObject):
-
     file_loaded_changed = Signal()
     info_text_changed = Signal()
 
@@ -89,16 +89,30 @@ class Backend(QObject):
 
         # Database variables
         self.orignal_file_path = ""
+        self.create_database()
+
+    def create_database(self):
         self.connection = sqlite3.connect(":memory:")
         self.connection.execute("PRAGMA foreign_keys = 1;")
+
+    def set_info_text(self, text: str, timed: bool = False):
+        print(text)
+        self.m_info_text = text
+        self.info_text_changed.emit()
+
+        if timed:
+            QTimer.singleShot(5000, lambda: self.remove_info_text)
+
+    def remove_info_text(self):
+        self.m_info_text = ""
+        self.info_text_changed.emit()
 
     @Slot(str)
     def load_file(self, path: str):
 
         file_path = QUrl(path).toLocalFile()
         if not os.path.exists(file_path):
-            self.m_info_text = "Selected File does not exist"
-            self.info_text_changed.emit()
+            self.set_info_text("Selected File does not exist")
             return
 
         original_connection = sqlite3.connect(file_path)
@@ -106,8 +120,7 @@ class Backend(QObject):
         try:
             original_cursor.execute("PRAGMA integrity_check")
         except sqlite3.DatabaseError:
-            self.m_info_text = "Selected File wasn't a database"
-            self.info_text_changed.emit()
+            self.set_info_text("Selected File wasn't a database")
             return
 
         original_connection.backup(self.connection)
@@ -125,8 +138,7 @@ class Backend(QObject):
             temp_mach_mich_nach_test_weg = QDir(path)
             print(temp_mach_mich_nach_test_weg.absolutePath())
             if not temp_mach_mich_nach_test_weg.exists():
-                self.m_info_text = "Selected directory does not exist"
-                self.info_text_changed.emit()
+                self.set_info_text("Selected directory does not exist")
                 return
 
             file_path = QUrl(path).toLocalFile()
@@ -150,9 +162,7 @@ class Backend(QObject):
         if self.m_file_loaded:
             self.load_file(self.orignal_file_path)
         else:
-            self.connection.close()
-            self.connection = sqlite3.connect(":memory:")
-            self.connection.execute("PRAGMA foreign_keys = 1;")
+            self.create_database()
 
     @Slot(str)
     def do_query(self, query: str):
@@ -163,18 +173,12 @@ class Backend(QObject):
             cursor.execute(query)
             query_data = cursor.fetchall()
         except sqlite3.OperationalError as e:
-            print(e)
-            self.m_info_text = f"Error: {e}"
-            self.info_text_changed.emit()
+            self.set_info_text(f"Error: {e}")
             return
 
         # UPDATE INSERT DELETE etc.
         if len(query_data) == 0:
-            self.m_info_text = "Success"
-            if cursor.rowcount != 0:
-                self.m_info_text += f" affected rows: {cursor.rowcount}"
-
-            self.info_text_changed.emit()
+            self.set_info_text(f"Success! Affected rows: {cursor.rowcount}", True)
         # SELECT
         else:
             self.m_table_model.update(
