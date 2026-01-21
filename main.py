@@ -173,7 +173,7 @@ class Backend(QObject):
                 [x for x in query_data],
             )
 
-    filepath = Property(bool, lambda s: s.file_loaded, notify=filepath_changed)
+    filepath = Property(str, lambda s: s.m_filepath, notify=filepath_changed)
 
 
 if __name__ == "__main__":
