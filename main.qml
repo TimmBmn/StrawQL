@@ -36,32 +36,21 @@ ApplicationWindow {
 
             text:"Send Query"
 
-            onClicked: {
-                filedialog.open()
-            }
-
-            FileDialog {
-                id: filedialog
-
-                // fileMode: FileDialog.SaveFile
-
-                onAccepted: {
-                    backend.load_file(selectedFile);
-                }
-            }
+            onClicked: backend.do_query(query.text);
         }
 
         TableView {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            model: backend.fortnite
+            model: table
             columnSpacing: 5
             rowSpacing: 5
 
-            delegate: Rectangle {
-                color: "red"
-
+            delegate: Text {
+                width: 10
+                height: 10
+                text: display
             }
         }
 
@@ -73,6 +62,20 @@ ApplicationWindow {
 
             Button {
                 text: "Datenbank Laden"
+
+                onClicked: {
+                    filedialog.open()
+                }
+
+                FileDialog {
+                    id: filedialog
+
+                    // fileMode: FileDialog.SaveFile
+
+                    onAccepted: {
+                        backend.load_file(selectedFile);
+                    }
+                }
             }
 
             Button {

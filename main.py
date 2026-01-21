@@ -26,20 +26,52 @@ class TableModel(QAbstractTableModel):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
 
-        self.m_data = []
+        self.m_data: list[list] = []
+        self.m_header_data: list[str] = []
 
-    # def rowCount(self, /, parent: QModelIndex | QPersistentModelIndex = ...) -> int:
-    #     return super().rowCount(parent)
-    #
-    # def columnCount(self, /, parent: QModelIndex | QPersistentModelIndex = ...) -> int:
-    #     return super().columnCount(parent)
-    #
-    # def data(self, index: QModelIndex | QPersistentModelIndex, /, role: int = ...):
-    #     return super().data(index, role)
-    #
-    # def headerData(self, section: int, orientation: Qt.Orientation, /, role: int = ...):
-    #     return super().headerData(section, orientation, role)
-    pass
+    def data(
+        self,
+        index: QModelIndex | QPersistentModelIndex,
+        role: int = Qt.ItemDataRole.DisplayRole,
+    ):
+        return self.m_data[index.row()][index.column()]
+
+    def headerData(
+        self,
+        section: int,
+        orientation: Qt.Orientation,
+        role: int = Qt.ItemDataRole.DisplayRole,
+    ):
+        if orientation == Qt.Orientation.Horizontal:
+            return self.m_header_data[section]
+        else:
+            return "not implemented"
+
+    def update(self, header_data, data):
+
+        self.beginResetModel()
+
+        self.m_data = data
+        self.m_header_data = header_data
+
+        self.endResetModel()
+
+        column_num = len(data[0]) - 1 if len(data) != 0 else 0
+        top_left = self.createIndex(0, 0)
+        bottom_right = self.createIndex(len(data), column_num)
+
+        self.dataChanged.emit(top_left, bottom_right)
+        self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, column_num)
+
+    def rowCount(
+        self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()
+    ) -> int:
+        return len(self.m_data)
+
+    def columnCount(
+        self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()
+    ) -> int:
+        return len(self.m_data[0]) if len(self.m_data) != 0 else 0
 
 
 class Backend(QObject):
@@ -79,8 +111,6 @@ class Backend(QObject):
             return
 
         original_connection.backup(self.connection)
-        original_connection.close()
-        original_cursor.close()
 
         self.orignal_file_path = file_path
         self.m_file_loaded = True
@@ -122,15 +152,35 @@ class Backend(QObject):
         else:
             self.connection.close()
             self.connection = sqlite3.connect(":memory:")
+            self.connection.execute("PRAGMA foreign_keys = 1;")
 
     @Slot(str)
     def do_query(self, query: str):
-        # Connect to database
-        # get cursor
-        # execute query
-        # populate tablemodel
+        cursor = self.connection.cursor()
 
-        pass
+        # TODO error handling and showing
+        try:
+            cursor.execute(query)
+            query_data = cursor.fetchall()
+        except sqlite3.OperationalError as e:
+            print(e)
+            self.m_info_text = f"Error: {e}"
+            self.info_text_changed.emit()
+            return
+
+        # UPDATE INSERT DELETE etc.
+        if len(query_data) == 0:
+            self.m_info_text = "Success"
+            if cursor.rowcount != 0:
+                self.m_info_text += f" affected rows: {cursor.rowcount}"
+
+            self.info_text_changed.emit()
+        # SELECT
+        else:
+            self.m_table_model.update(
+                [description[0] for description in cursor.description],
+                [x for x in query_data],
+            )
 
     file_loaded = Property(bool, lambda s: s.m_file_loaded, notify=file_loaded_changed)
     info_text = Property(str, lambda s: s.m_info_text, notify=info_text_changed)
