@@ -3,6 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
+import "Toastify"
+
 ApplicationWindow {
     id: root
 
@@ -12,17 +14,108 @@ ApplicationWindow {
 
     color: "gray"
 
+    Toastify {
+        id: toast_manager
+
+        function simple_toast(type, message) {
+            toast_manager.createMessage(message, {
+                type: type,
+                position: Qt.BottomRightCorner,
+                theme: "Light",
+                closeOnClick: true,
+                autoClose: 5000,
+                hideProgressBar: false
+            });
+        }
+    }
+
+    Row {
+        id: topbar
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+
+        Button {
+            text: "Speichern"
+
+            onClicked: {
+                if (backend.filepath == "") {
+                    save_dialog.open()
+                } else {
+                    backend.save_file("")
+                }
+            }
+
+            FileDialog {
+                id: save_dialog
+
+                fileMode: FileDialog.SaveFile
+                defaultSuffix: ".db"
+
+                onAccepted: {
+                    var response = backend.save_file(selectedFile);
+                    toast_manager.simple_toast(response["type"], response["message"]);
+                }
+            }
+        }
+        Button {
+            text: "Zurücksetzen"
+
+            onClicked: {
+                var response = backend.reset_database();
+                toast_manager.simple_toast(response["type"], response["message"]);
+            }
+        }
+        Button {
+            visible: backend.filepath == ""
+            text: "Laden"
+
+            onClicked: load_dialog.open()
+
+            FileDialog {
+                id: load_dialog
+
+                fileMode: FileDialog.OpenFile
+                nameFilters: ["Database (*.db)"]
+
+                onAccepted: {
+                    var response = backend.load_file(selectedFile);
+                    toast_manager.simple_toast(response["type"], response["message"]);
+                }
+            }
+        }
+
+        Button {
+            visible: backend.filepath != ""
+
+            text: "Entladen"
+
+            onClicked: {
+                var response = backend.remove_file();
+                toast_manager.simple_toast(response["type"], response["message"]);
+            }
+        }
+
+        Text {
+            visible: backend.filepath != ""
+
+            text: backend.filepath
+        }
+    }
 
     GridLayout {
-        anchors.fill: parent
-        anchors.margins: 10
-
         property int top_bar_height: 50
         property int side_bar_width: 150
 
+        anchors.top: topbar.bottom
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: 10
+
         columns: 2
         columnSpacing: 10
-        rowSpacing: 10
 
         TextArea {
             id: query
@@ -36,57 +129,48 @@ ApplicationWindow {
 
             text:"Send Query"
 
-            onClicked: backend.do_query(query.text);
+            onClicked: {
+                var response = backend.do_query(query.text);
+                toast_manager.simple_toast(response["type"], response["message"]);
+            }
         }
 
-        TableView {
+        Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
+            Layout.columnSpan: 2
 
-            model: table
-            columnSpacing: 5
-            rowSpacing: 5
-
-            delegate: Text {
-                width: 10
-                height: 10
-                text: display
+            HorizontalHeaderView {
+                id: horizontal_header
+                anchors.left: table_view.left
+                anchors.top: parent.top
+                syncView: table_view
+                clip: true
             }
-        }
 
-        Column {
-            Layout.fillHeight: true
-            Layout.preferredWidth: parent.side_bar_width
+            TableView {
+                id: table_view
 
-            spacing: 5
+                // Layout.fillWidth: true
+                // Layout.fillHeight: true
+                // Layout.columnSpan: 2
 
-            Button {
-                text: "Datenbank Laden"
+                anchors.left: parent.left
+                anchor.top: horizontal_header.bottom
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                clip: true
 
-                onClicked: {
-                    filedialog.open()
-                }
+                model: table
+                columnSpacing: 5
+                rowSpacing: 5
 
-                FileDialog {
-                    id: filedialog
-
-                    // fileMode: FileDialog.SaveFile
-
-                    onAccepted: {
-                        backend.load_file(selectedFile);
-                    }
+                delegate: Text {
+                    width: 100
+                    height: 100
+                    text: display
                 }
             }
-
-            Button {
-                text: "Datenbank Zurücksetzen"
-            }
-
-            Button {
-                text: "Datenbank Exportieren"
-            }
-
-
         }
     }
 }

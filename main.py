@@ -111,6 +111,7 @@ class Backend(QObject):
 
         self.m_filepath = filepath
         self.filepath_changed.emit()
+        return {"type": "success", "message": "Database loaded"}
 
     @Slot(str, result=dict)
     def save_file(self, path: str):
@@ -131,6 +132,7 @@ class Backend(QObject):
         if not self.file_loaded:
             self.m_filepath = filepath
             self.filepath_changed.emit()
+        return {"type": "success", "message": "Database saved"}
 
     @Slot(result=dict)
     def remove_file(self):
@@ -160,18 +162,21 @@ class Backend(QObject):
         except sqlite3.OperationalError as e:
             return {"type": "error", "message": f"Error: {e}"}
 
-        # UPDATE INSERT DELETE etc.
-        if len(query_data) == 0:
-            return {
-                "type": "success",
-                "message": f"Success! Affected rows: {cursor.rowcount}",
-            }
         # SELECT
-        else:
+        if len(query_data) != 0:
             self.m_table_model.update(
                 [description[0] for description in cursor.description],
                 [x for x in query_data],
             )
+
+        message = "Success!"
+        if cursor.rowcount != -1:
+            message += f" Affected rows: {cursor.rowcount}"
+
+        return {
+            "type": "success",
+            "message": message,
+        }
 
     filepath = Property(str, lambda s: s.m_filepath, notify=filepath_changed)
 
