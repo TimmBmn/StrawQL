@@ -76,109 +76,96 @@ class TableModel(QAbstractTableModel):
 
 
 class Backend(QObject):
-    file_loaded_changed = Signal()
-    info_text_changed = Signal()
+    filepath_changed = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
 
-        # Qt variables
-        self.m_file_loaded = False
-        self.m_info_text = ""
         self.m_table_model = TableModel()
-
-        # Database variables
-        self.orignal_file_path = ""
+        self.m_filepath = ""
         self.create_database()
 
     def create_database(self):
         self.connection = sqlite3.connect(":memory:")
         self.connection.execute("PRAGMA foreign_keys = 1;")
 
-    def set_info_text(self, text: str, timed: bool = False):
-        print(text)
-        self.m_info_text = text
-        self.info_text_changed.emit()
+    @property
+    def file_loaded(self) -> bool:
+        return self.m_filepath != ""
 
-        if timed:
-            QTimer.singleShot(5000, lambda: self.remove_info_text)
-
-    def remove_info_text(self):
-        self.m_info_text = ""
-        self.info_text_changed.emit()
-
-    @Slot(str)
+    @Slot(str, result=dict)
     def load_file(self, path: str):
 
-        file_path = QUrl(path).toLocalFile()
-        if not os.path.exists(file_path):
-            self.set_info_text("Selected File does not exist")
-            return
+        filepath = QUrl(path).toLocalFile()
+        if not os.path.exists(filepath):
+            return {"type": "error", "message": "Selected File does not exist"}
 
-        original_connection = sqlite3.connect(file_path)
+        original_connection = sqlite3.connect(filepath)
         original_cursor = original_connection.cursor()
         try:
             original_cursor.execute("PRAGMA integrity_check")
         except sqlite3.DatabaseError:
-            self.set_info_text("Selected File wasn't a database")
-            return
+            return {"type": "error", "message": "Selected File wasn't a database"}
 
         original_connection.backup(self.connection)
 
-        self.orignal_file_path = file_path
-        self.m_file_loaded = True
-        self.file_loaded_changed.emit()
+        self.m_filepath = filepath
+        self.filepath_changed.emit()
 
-    @Slot(str)
+    @Slot(str, result=dict)
     def save_file(self, path: str):
 
-        if self.m_file_loaded:
-            file_path = self.orignal_file_path
+        if self.file_loaded:
+            filepath = self.m_filepath
         else:
             temp_mach_mich_nach_test_weg = QDir(path)
             print(temp_mach_mich_nach_test_weg.absolutePath())
             if not temp_mach_mich_nach_test_weg.exists():
-                self.set_info_text("Selected directory does not exist")
-                return
+                return {"type": "error", "message": "Selected directory does not exist"}
 
-            file_path = QUrl(path).toLocalFile()
+            filepath = QUrl(path).toLocalFile()
 
-        original_connection = sqlite3.connect(file_path)
+        original_connection = sqlite3.connect(filepath)
         self.connection.backup(original_connection)
 
-        if not self.m_file_loaded:
-            self.orignal_file_path = file_path
-            self.file_loaded = True
-            self.file_loaded_changed.emit()
+        if not self.file_loaded:
+            self.m_filepath = filepath
+            self.filepath_changed.emit()
 
-    @Slot()
+    @Slot(result=dict)
     def remove_file(self):
-        self.orignal_file_path = ""
-        self.m_file_loaded = False
-        self.file_loaded_changed.emit()
+        self.m_filepath = ""
+        self.filepath_changed.emit()
+        return {
+            "type": "success",
+            "message": "Loaded file removed. Reset database to clear all data",
+        }
 
-    @Slot()
+    @Slot(result=dict)
     def reset_database(self):
-        if self.m_file_loaded:
-            self.load_file(self.orignal_file_path)
+        if self.file_loaded:
+            self.load_file(self.m_filepath)
+            return {"type": "success", "message": "Restored to loaded database"}
         else:
             self.create_database()
+            return {"type": "success", "message": "Reset Database"}
 
-    @Slot(str)
+    @Slot(str, result=dict)
     def do_query(self, query: str):
         cursor = self.connection.cursor()
 
-        # TODO error handling and showing
         try:
             cursor.execute(query)
             query_data = cursor.fetchall()
         except sqlite3.OperationalError as e:
-            self.set_info_text(f"Error: {e}")
-            return
+            return {"type": "error", "message": f"Error: {e}"}
 
         # UPDATE INSERT DELETE etc.
         if len(query_data) == 0:
-            self.set_info_text(f"Success! Affected rows: {cursor.rowcount}", True)
+            return {
+                "type": "success",
+                "message": f"Success! Affected rows: {cursor.rowcount}",
+            }
         # SELECT
         else:
             self.m_table_model.update(
@@ -186,8 +173,7 @@ class Backend(QObject):
                 [x for x in query_data],
             )
 
-    file_loaded = Property(bool, lambda s: s.m_file_loaded, notify=file_loaded_changed)
-    info_text = Property(str, lambda s: s.m_info_text, notify=info_text_changed)
+    filepath = Property(bool, lambda s: s.file_loaded, notify=filepath_changed)
 
 
 if __name__ == "__main__":
