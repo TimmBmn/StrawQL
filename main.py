@@ -79,29 +79,49 @@ class Backend(QObject):
             return
 
         original_connection.backup(self.connection)
+        original_connection.close()
+        original_cursor.close()
 
         self.orignal_file_path = file_path
         self.m_file_loaded = True
         self.file_loaded_changed.emit()
 
-    @Slot()
-    def save_file(self):
-        # TODO take data and save into original_file_path
-        pass
+    @Slot(str)
+    def save_file(self, path: str):
+
+        if self.m_file_loaded:
+            file_path = self.orignal_file_path
+        else:
+            temp_mach_mich_nach_test_weg = QDir(path)
+            print(temp_mach_mich_nach_test_weg.absolutePath())
+            if not temp_mach_mich_nach_test_weg.exists():
+                self.m_info_text = "Selected directory does not exist"
+                self.info_text_changed.emit()
+                return
+
+            file_path = QUrl(path).toLocalFile()
+
+        original_connection = sqlite3.connect(file_path)
+        self.connection.backup(original_connection)
+
+        if not self.m_file_loaded:
+            self.orignal_file_path = file_path
+            self.file_loaded = True
+            self.file_loaded_changed.emit()
 
     @Slot()
     def remove_file(self):
-        # TODO delete original_file_path
-
-        self.orignal_file_path = ""  # empty
+        self.orignal_file_path = ""
         self.m_file_loaded = False
         self.file_loaded_changed.emit()
-        pass
 
     @Slot()
     def reset_database(self):
-        # TODO restore in memory database back to being like orignal_file_path
-        pass
+        if self.m_file_loaded:
+            self.load_file(self.orignal_file_path)
+        else:
+            self.connection.close()
+            self.connection = sqlite3.connect(":memory:")
 
     @Slot(str)
     def do_query(self, query: str):
