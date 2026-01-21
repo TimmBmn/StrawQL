@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 ApplicationWindow {
     id: root
@@ -24,6 +25,7 @@ ApplicationWindow {
         rowSpacing: 10
 
         TextArea {
+            id: query
             Layout.fillWidth: true
             Layout.preferredHeight: parent.top_bar_height
         }
@@ -33,13 +35,34 @@ ApplicationWindow {
             Layout.preferredHeight: parent.top_bar_height
 
             text:"Send Query"
+
+            onClicked: {
+                filedialog.open()
+            }
+
+            FileDialog {
+                id: filedialog
+
+                // fileMode: FileDialog.SaveFile
+
+                onAccepted: {
+                    backend.load_file(selectedFile);
+                }
+            }
         }
 
-        Rectangle {
+        TableView {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            color: "yellow"
+            model: backend.fortnite
+            columnSpacing: 5
+            rowSpacing: 5
+
+            delegate: Rectangle {
+                color: "red"
+
+            }
         }
 
         Column {
