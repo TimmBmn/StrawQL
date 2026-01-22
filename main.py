@@ -64,10 +64,6 @@ class TableModel(QAbstractTableModel):
         self.endResetModel()
 
         column_num = len(data[0]) - 1 if len(data) != 0 else 0
-        top_left = self.createIndex(0, 0)
-        bottom_right = self.createIndex(len(data), column_num)
-
-        self.dataChanged.emit(top_left, bottom_right)
         self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, column_num)
 
     def rowCount(
