@@ -24,11 +24,9 @@ from PySide6.QtQml import QQmlApplicationEngine
 class Database:
     def __init__(self, database_name: str = ":memory:") -> None:
         self.connection = sqlite3.connect(database_name)
-        self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = 1;")
 
     def __del__(self):
-        print("database garbage collected")
         self.connection.close()
 
 
@@ -58,7 +56,6 @@ class TableModel(QAbstractTableModel):
             return "not implemented"
 
     def update(self, header_data, data):
-
         self.beginResetModel()
 
         self.m_data = data
@@ -90,34 +87,43 @@ class Backend(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
 
-        self.m_table_model = TableModel()
-        self.m_filepath = ""
-        self.database = Database()
+        self.database: Database = Database()
+        self.m_table_model: TableModel = TableModel()
+        self.m_filepath: str = ""
 
     @property
     def file_loaded(self) -> bool:
         return self.m_filepath != ""
 
-    @Slot(str, result=dict)
-    def load_file(self, path: str):
-
-        filepath = QUrl(path).toLocalFile()
-        if not os.path.exists(filepath):
-            return {"type": "error", "message": "Selected File does not exist"}
-
-        original_connection = sqlite3.connect(filepath)
-        original_cursor = original_connection.cursor()
+    def internal_load_file(self, filepath) -> bool:
+        original_database = Database(filepath)
+        original_cursor = original_database.connection.cursor()
         try:
             original_cursor.execute("PRAGMA integrity_check")
         except sqlite3.DatabaseError:
-            return {"type": "error", "message": "Selected File wasn't a database"}
+            return False
+        finally:
+            original_cursor.close()
 
         self.database = Database()
-        original_connection.backup(self.database.connection)
+        original_database.connection.backup(self.database.connection)
 
         self.m_filepath = filepath
         self.filepath_changed.emit()
-        return {"type": "success", "message": "Database loaded"}
+        return True
+
+    @Slot(QUrl, result=dict)
+    def load_file(self, path: QUrl):
+
+        filepath = path.toLocalFile()
+        if not os.path.exists(filepath):
+            return {"type": "error", "message": "Selected File does not exist"}
+
+        return (
+            {"type": "success", "message": "Database loaded"}
+            if self.internal_load_file(filepath)
+            else {"type": "error", "message": "Could not load database"}
+        )
 
     @Slot(str, result=dict)
     def save_file(self, path: str):
@@ -146,8 +152,14 @@ class Backend(QObject):
     @Slot(result=dict)
     def reset_database(self):
         if self.file_loaded:
-            self.load_file(self.m_filepath)
-            return {"type": "success", "message": "Restored to loaded database"}
+            return (
+                {"type": "success", "message": "Restored to loaded database"}
+                if self.internal_load_file(self.m_filepath)
+                else {
+                    "type": "error",
+                    "message": "Could not load and thereby restore to database",
+                }
+            )
         else:
             self.database = Database()
             return {"type": "success", "message": "Reset Database"}
@@ -160,10 +172,10 @@ class Backend(QObject):
             cursor.execute(query)
             query_data = cursor.fetchall()
         except sqlite3.OperationalError as e:
+            self.database.connection.rollback()
             return {"type": "error", "message": f"Error: {e}"}
         finally:
             cursor.close()
-            self.database.connection.rollback()
         self.database.connection.commit()
 
         # SELECT
