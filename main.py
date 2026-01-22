@@ -22,8 +22,6 @@ from PySide6.QtQml import QQmlApplicationEngine
 
 
 class TableModel(QAbstractTableModel):
-    # TODO
-
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
 
@@ -119,11 +117,6 @@ class Backend(QObject):
         if self.file_loaded:
             filepath = self.m_filepath
         else:
-            temp_mach_mich_nach_test_weg = QDir(path)
-            print(temp_mach_mich_nach_test_weg.absolutePath())
-            if not temp_mach_mich_nach_test_weg.exists():
-                return {"type": "error", "message": "Selected directory does not exist"}
-
             filepath = QUrl(path).toLocalFile()
 
         original_connection = sqlite3.connect(filepath)

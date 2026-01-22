@@ -156,7 +156,7 @@ ApplicationWindow {
                 // Layout.columnSpan: 2
 
                 anchors.left: parent.left
-                anchor.top: horizontal_header.bottom
+                anchors.top: horizontal_header.bottom
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 clip: true
