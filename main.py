@@ -21,6 +21,17 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 
+class Database:
+    def __init__(self, database_name: str = ":memory:") -> None:
+        self.connection = sqlite3.connect(database_name)
+        self.connection.row_factory = sqlite3.Row
+        self.connection.execute("PRAGMA foreign_keys = 1;")
+
+    def __del__(self):
+        print("database garbage collected")
+        self.connection.close()
+
+
 class TableModel(QAbstractTableModel):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -71,17 +82,6 @@ class TableModel(QAbstractTableModel):
         self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()
     ) -> int:
         return len(self.m_data[0]) if len(self.m_data) != 0 else 0
-
-
-class Database:
-    def __init__(self, database_name: str = ":memory:") -> None:
-        self.connection = sqlite3.connect(database_name)
-        self.connection.row_factory = sqlite3.Row
-        self.connection.execute("PRAGMA foreign_keys = 1;")
-
-    def __del__(self):
-        print("database garbage collected")
-        self.connection.close()
 
 
 class Backend(QObject):
