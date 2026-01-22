@@ -73,6 +73,17 @@ class TableModel(QAbstractTableModel):
         return len(self.m_data[0]) if len(self.m_data) != 0 else 0
 
 
+class Database:
+    def __init__(self, database_name: str = ":memory:") -> None:
+        self.connection = sqlite3.connect(database_name)
+        self.connection.row_factory = sqlite3.Row
+        self.connection.execute("PRAGMA foreign_keys = 1;")
+
+    def __del__(self):
+        print("database garbage collected")
+        self.connection.close()
+
+
 class Backend(QObject):
     filepath_changed = Signal()
 
@@ -81,11 +92,7 @@ class Backend(QObject):
 
         self.m_table_model = TableModel()
         self.m_filepath = ""
-        self.create_database()
-
-    def create_database(self):
-        self.connection = sqlite3.connect(":memory:")
-        self.connection.execute("PRAGMA foreign_keys = 1;")
+        self.database = Database()
 
     @property
     def file_loaded(self) -> bool:
@@ -105,7 +112,8 @@ class Backend(QObject):
         except sqlite3.DatabaseError:
             return {"type": "error", "message": "Selected File wasn't a database"}
 
-        original_connection.backup(self.connection)
+        self.database = Database()
+        original_connection.backup(self.database.connection)
 
         self.m_filepath = filepath
         self.filepath_changed.emit()
@@ -119,8 +127,7 @@ class Backend(QObject):
         else:
             filepath = QUrl(path).toLocalFile()
 
-        original_connection = sqlite3.connect(filepath)
-        self.connection.backup(original_connection)
+        self.database.connection.backup(Database(filepath).connection)
 
         if not self.file_loaded:
             self.m_filepath = filepath
@@ -142,18 +149,22 @@ class Backend(QObject):
             self.load_file(self.m_filepath)
             return {"type": "success", "message": "Restored to loaded database"}
         else:
-            self.create_database()
+            self.database = Database()
             return {"type": "success", "message": "Reset Database"}
 
     @Slot(str, result=dict)
     def do_query(self, query: str):
-        cursor = self.connection.cursor()
+        cursor = self.database.connection.cursor()
 
         try:
             cursor.execute(query)
             query_data = cursor.fetchall()
         except sqlite3.OperationalError as e:
             return {"type": "error", "message": f"Error: {e}"}
+        finally:
+            cursor.close()
+            self.database.connection.rollback()
+        self.database.connection.commit()
 
         # SELECT
         if len(query_data) != 0:
