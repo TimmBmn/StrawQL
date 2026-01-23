@@ -1,0 +1,3 @@
+module Toastify
+Toastify 1.0 Toastify.qml
+internal ToastifyDelegate 1.0 ToastifyDelegate.qml

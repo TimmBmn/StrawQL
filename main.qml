@@ -3,7 +3,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-import "Toastify"
+import Theme
+import Toastify
 
 ApplicationWindow {
     id: root
@@ -146,6 +147,10 @@ ApplicationWindow {
                 anchors.top: parent.top
                 syncView: table_view
                 clip: true
+
+                delegate: Text {
+                    text: display
+                }
             }
 
             TableView {

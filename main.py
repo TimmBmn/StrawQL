@@ -17,7 +17,7 @@ from PySide6.QtCore import (
     Signal,
     Slot,
 )
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
 
@@ -194,15 +194,18 @@ class Backend(QObject):
 
 
 if __name__ == "__main__":
+    CURRENT_DIRECTORY: Path = Path(__file__).parent
+
     app = QGuiApplication()
 
     backend = Backend()
     engine = QQmlApplicationEngine()
+
     engine.rootContext().setContextProperty("backend", backend)
     engine.rootContext().setContextProperty("table", backend.m_table_model)
 
-    qml_file = Path(__file__).parent / "main.qml"
-    engine.load(QUrl.fromLocalFile(qml_file))
+    engine.addImportPath(CURRENT_DIRECTORY / "libraries")
+    engine.load(QUrl.fromLocalFile(CURRENT_DIRECTORY / "main.qml"))
     if not engine.rootObjects():
         sys.exit(-1)
     exit_code = app.exec()
