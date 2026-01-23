@@ -13,7 +13,7 @@ ApplicationWindow {
     height: 600
     visible: true
 
-    color: "gray"
+    color: Color.bg_dark
 
     Toastify {
         id: toast_manager

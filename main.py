@@ -6,13 +6,10 @@ from pathlib import Path
 from PySide6.QtCore import (
     Property,
     QAbstractTableModel,
-    QDir,
-    QFile,
     QModelIndex,
     QObject,
     QPersistentModelIndex,
     Qt,
-    QTimer,
     QUrl,
     Signal,
     Slot,
@@ -164,6 +161,9 @@ class Backend(QObject):
     def do_query(self, query: str):
         cursor = self.database.connection.cursor()
 
+        if query is None or query == "":
+            return {"type": "error", "message": "Empty Query"}
+
         try:
             cursor.execute(query)
             query_data = cursor.fetchall()
@@ -197,6 +197,9 @@ if __name__ == "__main__":
     CURRENT_DIRECTORY: Path = Path(__file__).parent
 
     app = QGuiApplication()
+
+    QFontDatabase.addApplicationFont("./libraries/fonts/JetBrainMono/Medium.ttf")
+    app.setFont(QFont("JetBrains Mono"))
 
     backend = Backend()
     engine = QQmlApplicationEngine()
