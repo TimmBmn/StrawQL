@@ -18,16 +18,11 @@ Rectangle {
     border.width: 1
     border.color: Color.border
 
-    Component.onCompleted: console.log(height)
-
     RowLayout {
         id: container
 
         height: parent.height
-
         spacing: 5
-
-        Component.onCompleted: console.log(height)
 
         Image {
             id: image
