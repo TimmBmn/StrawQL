@@ -1,0 +1,17 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+<qresource>
+    <file>icons/load_dark.svg</file>
+    <file>icons/load_light.svg</file>
+    <file>icons/mode_dark.svg</file>
+    <file>icons/mode_light.svg</file>
+    <file>icons/save_dark.svg</file>
+    <file>icons/save_light.svg</file>
+    <file>icons/send_dark.svg</file>
+    <file>icons/send_light.svg</file>
+    <file>icons/reset_dark.svg</file>
+    <file>icons/reset_light.svg</file>
+    <file>icons/table_dark.svg</file>
+    <file>icons/table_light.svg</file>
+</qresource>
+</RCC>

@@ -17,6 +17,8 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 
+import icons_qrc
+
 
 class Database:
     def __init__(self, database_name: str = ":memory:") -> None:

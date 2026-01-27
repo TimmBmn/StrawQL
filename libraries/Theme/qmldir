@@ -1,3 +1,4 @@
 module Theme
 singleton Color 1.0 Color.qml
-TButton 1.0 TButton.qml
+IconTextButton 1.0 IconTextButton.qml
+TransparentIconButton 1.0 TransparentIconButton.qml

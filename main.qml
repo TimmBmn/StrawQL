@@ -16,13 +16,13 @@ ApplicationWindow {
     color: Color.bg_dark
 
     Toastify {
-        id: toast_manager
+        id: toastManager
 
         function simple_toast(type, message) {
-            toast_manager.createMessage(message, {
+            toastManager.createMessage(message, {
                 type: type,
                 position: Qt.BottomRightCorner,
-                theme: "Light",
+                theme: Color.dark ? "Dark" : "Light",
                 closeOnClick: true,
                 autoClose: 5000,
                 hideProgressBar: false
@@ -30,152 +30,114 @@ ApplicationWindow {
         }
     }
 
-    Row {
-        id: topbar
+    RowLayout {
+        id: topRow
 
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
+        anchors.margins: 5
 
-        Button {
-            text: "Speichern"
+        uniformCellSizes: false
+        clip: true
+
+        IconTextButton {
+            text: "Datenbank zurücksetzen"
+            icon: `qrc:/icons/reset_${Color.currentMode}.svg`
+
+            onClicked: {
+                var response = backend.reset_database();
+                toastManager.simple_toast(response["type"], response["message"]);
+            }
+        }
+        IconTextButton {
+            text: "Datenbank speichern"
+            icon: `qrc:/icons/save_${Color.currentMode}.svg`
 
             onClicked: {
                 if (backend.filepath == "") {
-                    save_dialog.open()
+                    saveDialog.open()
                 } else {
                     backend.save_file("")
                 }
+
             }
 
             FileDialog {
-                id: save_dialog
+                id: saveDialog
 
                 fileMode: FileDialog.SaveFile
                 defaultSuffix: ".db"
 
                 onAccepted: {
                     var response = backend.save_file(selectedFile);
-                    toast_manager.simple_toast(response["type"], response["message"]);
+                    toastManager.simple_toast(response["type"], response["message"]);
                 }
             }
         }
-        Button {
-            text: "Zurücksetzen"
+        IconTextButton {
+            visible: backend.filepath === ""
 
-            onClicked: {
-                var response = backend.reset_database();
-                toast_manager.simple_toast(response["type"], response["message"]);
-            }
-        }
-        Button {
-            visible: backend.filepath == ""
-            text: "Laden"
+            text: "Datenbank laden"
+            icon: `qrc:/icons/load_${Color.currentMode}.svg`
 
-            onClicked: load_dialog.open()
+            onClicked: loadDialog.open()
 
             FileDialog {
-                id: load_dialog
+                id: loadDialog
 
                 fileMode: FileDialog.OpenFile
                 nameFilters: ["Database (*.db)"]
 
                 onAccepted: {
                     var response = backend.load_file(selectedFile);
-                    toast_manager.simple_toast(response["type"], response["message"]);
+                    toastManager.simple_toast(response["type"], response["message"]);
                 }
             }
         }
 
-        Button {
-            visible: backend.filepath != ""
+        IconTextButton {
+            visible: backend.filepath !== ""
 
-            text: "Entladen"
+            text: "Datenbank entladen"
+            icon: `qrc:/icons/load_${Color.currentMode}.svg`
 
             onClicked: {
                 var response = backend.remove_file();
-                toast_manager.simple_toast(response["type"], response["message"]);
+                toastManager.simple_toast(response["type"], response["message"]);
             }
         }
 
         Text {
-            visible: backend.filepath != ""
+            Layout.fillWidth: true
+            color: Color.text
+            elide: Text.ElideRight
 
-            text: backend.filepath
+            text: backend.filepath !== "" ? "Geladene Datenkbank: " + backend.filepath : ""
+        }
+
+        TransparentIconButton {
+            icon: `qrc:/icons/mode_${Color.currentMode}.svg`
+
+            onClicked: Color.toggle()
         }
     }
 
-    GridLayout {
-        property int top_bar_height: 50
-        property int side_bar_width: 150
 
-        anchors.top: topbar.bottom
+    Rectangle {
+        id: mainWindow
+        color: "red"
+
+        anchors.top: topRow.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.margins: 10
+        anchors.margins: 5
 
-        columns: 2
-        columnSpacing: 10
+        // columns: 2
+        // columnSpacing: 5
 
-        TextArea {
-            id: query
-            Layout.fillWidth: true
-            Layout.preferredHeight: parent.top_bar_height
-        }
 
-        Button {
-            Layout.preferredWidth: parent.side_bar_width
-            Layout.preferredHeight: parent.top_bar_height
 
-            text:"Send Query"
-
-            onClicked: {
-                var response = backend.do_query(query.text);
-                toast_manager.simple_toast(response["type"], response["message"]);
-            }
-        }
-
-        Item {
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.columnSpan: 2
-
-            HorizontalHeaderView {
-                id: horizontal_header
-                anchors.left: table_view.left
-                anchors.top: parent.top
-                syncView: table_view
-                clip: true
-
-                delegate: Text {
-                    text: display
-                }
-            }
-
-            TableView {
-                id: table_view
-
-                // Layout.fillWidth: true
-                // Layout.fillHeight: true
-                // Layout.columnSpan: 2
-
-                anchors.left: parent.left
-                anchors.top: horizontal_header.bottom
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                clip: true
-
-                model: table
-                columnSpacing: 5
-                rowSpacing: 5
-
-                delegate: Text {
-                    width: 100
-                    height: 100
-                    text: display
-                }
-            }
-        }
     }
 }
