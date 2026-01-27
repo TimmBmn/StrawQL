@@ -41,7 +41,8 @@ class TableModel(QAbstractTableModel):
         index: QModelIndex | QPersistentModelIndex,
         role: int = Qt.ItemDataRole.DisplayRole,
     ):
-        return self.m_data[index.row()][index.column()]
+        data = self.m_data[index.row()][index.column()]
+        return data if data is not None else ""
 
     def headerData(
         self,
