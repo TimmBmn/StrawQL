@@ -198,7 +198,7 @@ if __name__ == "__main__":
 
     app = QGuiApplication()
 
-    QFontDatabase.addApplicationFont("./libraries/fonts/JetBrainMono/Medium.ttf")
+    QFontDatabase.addApplicationFont("./fonts/JetBrainMono/Medium.ttf")
     app.setFont(QFont("JetBrains Mono"))
 
     backend = Backend()
