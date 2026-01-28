@@ -14,10 +14,10 @@ from PySide6.QtCore import (
     Signal,
     Slot,
 )
-from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
+from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 
-import icons_qrc
+import resources_qrc
 
 
 class Database:
@@ -200,8 +200,9 @@ if __name__ == "__main__":
     CURRENT_DIRECTORY: Path = Path(__file__).parent
 
     app = QGuiApplication()
+    app.setWindowIcon(QIcon(":/icons/favicon.ico"))
 
-    QFontDatabase.addApplicationFont("./fonts/JetBrainMono/Medium.ttf")
+    QFontDatabase.addApplicationFont(":/fonts/JetBrainMono/Medium.ttf")
     app.setFont(QFont("JetBrains Mono"))
 
     backend = Backend()

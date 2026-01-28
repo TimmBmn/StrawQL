@@ -13,6 +13,8 @@ ApplicationWindow {
     height: 600
     visible: true
 
+    title: "StrawQL"
+
     color: Color.bg_dark
 
     Toastify {

@@ -13,5 +13,7 @@
     <file>icons/reset_light.svg</file>
     <file>icons/table_dark.svg</file>
     <file>icons/table_light.svg</file>
+    <file>icons/favicon.ico</file>
+    <file>fonts/JetBrainMono/Medium.ttf</file>
 </qresource>
 </RCC>
