@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -91,6 +92,8 @@ ApplicationWindow {
             FileDialog {
                 id: saveDialog
 
+                currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+
                 fileMode: FileDialog.SaveFile
                 defaultSuffix: ".db"
 
@@ -111,6 +114,8 @@ ApplicationWindow {
 
             FileDialog {
                 id: loadDialog
+
+                currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
 
                 fileMode: FileDialog.OpenFile
                 nameFilters: ["Database (*.db)"]
