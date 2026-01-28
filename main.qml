@@ -76,6 +76,7 @@ ApplicationWindow {
                 }
             }
         }
+
         IconTextButton {
             visible: backend.filepath === ""
 
@@ -136,6 +137,7 @@ ApplicationWindow {
 
         columns: 2
         columnSpacing: 5
+        rowSpacing: 10
 
         TextArea {
             id: query
@@ -184,17 +186,27 @@ ApplicationWindow {
                 boundsBehavior: Flickable.StopAtBounds
 
                 delegate: Rectangle {
-                    color: Color.secondary
+                    color: Color.primary
 
-                    implicitHeight: asdf.implicitHeight
-                    implicitWidth: asdf.implicitWidth
+                    implicitHeight: headerText.implicitHeight
+
+                    topLeftRadius: column === 0 ? 5 : 0
+                    bottomLeftRadius: topLeftRadius
+                    topRightRadius: column === tableView.columns - 1 ? 5 : 0
+                    bottomRightRadius: topRightRadius
 
                     clip: true
 
                     Text {
-                        id: asdf
-                        text: display
+                        id: headerText
+
+                        anchors.fill: parent
+                        horizontalAlignment: Text.AlignHCenter
+
                         color: Color.text
+                        font.pixelSize: 20
+
+                        text: display
                     }
                 }
             }
@@ -206,10 +218,10 @@ ApplicationWindow {
                 anchors.top: horizontalHeader.bottom
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
+                anchors.topMargin: 5
                 clip: true
 
                 model: table
-                columnSpacing: 0
                 rowSpacing: 5
 
                 boundsMovement: Flickable.StopAtBounds
@@ -218,7 +230,6 @@ ApplicationWindow {
                     policy: tableView.contentHeight > tableView.height
                             ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
 
-                    onPositionChanged: tableView.wichtig()
                 }
                 ScrollBar.horizontal: ScrollBar {
                     policy: tableView.contentWidth > tableView.width
@@ -226,196 +237,55 @@ ApplicationWindow {
                 }
 
 
-                property list<var> currentColumnWidths: []
-                function recalculateColumnWidths() {
-
-                    let columnData = [];
-                    for (let i = 0; i < columns; i++) {
-                        // not yet finished loading all colums -> return
-                        if (!tableView.isColumnLoaded(i) || !horizontalHeader.isColumnLoaded(i)) {
-                            return
-                        }
-                        columnData.push({
-                            "column": i,
-                            "toWide": false,
-                            "width": Math.max(horizontalHeader.implicitColumnWidth(i), tableView.implicitColumnWidth(i))
-                        });
-                    }
-
-
-                    let finish = false;
-                    let remainingWidth = width - (tableView.columnSpacing * (columns - 1));
-                    let columnsToCheck = columns;
-
-                    while (!finish) {
-                        finish = true;
-                        let perColumnWidth = remainingWidth / columnsToCheck;
-
-                        for (let i = 0; i < columnData.length; i++) {
-
-                            // skip already checked columns
-                            if (columnData[i].toWide) {
-                                continue;
-                            }
-
-                            if (perColumnWidth < columnData[i].width) {
-                                columnData[i].toWide = true;
-                                remainingWidth -= columnData[i].width;
-                                columnsToCheck--;
-                                finish = false;
-                            }
-                        }
-                    }
-
-                    let newColumnWidths = [];
-                    let perColumnWidth = remainingWidth / columnsToCheck;
-                    for (let i = 0; i < columnData.length; i++) {
-                        newColumnWidths.push({
-                            "autoSize": !columnData[i].toWide,
-                            "width": columnData[i].toWide ? columnData[i].width : perColumnWidth
-                        });
-                    }
-
-                    for (let i = 0; i < currentColumnWidths.length; i++) {
-                        if (currentColumnWidths[i].autoSize) {
-                            currentColumnWidths[i] = newColumnWidths[i];
-
-                        } else {
-                            if (currentColumnWidths[i].width < newColumnWidths[i].width) {
-                                currentColumnWidths[i] = newColumnWidths[i];
-                            }
-                        }
-                    }
-
-                    layoutChanged();
-                }
-
-                function wichtig() {
-                    for (let i = 0; i < columns; i++) {
-                        let newColumnMaxWidth = Math.max(horizontalHeader.implicitColumnWidth(i), tableView.implicitColumnWidth(i));
-
-                        // not initilazed
-                        if (currentColumnWidths.length == 0) {
-                            currentColumnWidths = new Array(columns).fill({"autoSize": true, "width": 1});
-                        }
-
-                        if (newColumnMaxWidth > currentColumnWidths[i].width) { // new size
-                            recalculateColumnWidths();
-                            break;
-                        }
-                    }
-                }
-
                 columnWidthProvider: (column) => {
-                    tableView.wichtig();
-
-                    return currentColumnWidths[column].width
+                    return (width - columnSpacing * (columns - 1)) / columns
                 }
 
                 property size dimensions: Qt.size(width, height)
                 onDimensionsChanged: {
-                    tableView.recalculateColumnWidths()
                     // console.log("Dimension changed")
                 }
 
 
                 delegate: Rectangle {
 
-                    color: Color.primary
-                    implicitWidth: temp.implicitWidth
-                    implicitHeight: temp.implicitHeight
+                    color: Color.bg_light
+                    clip: true
 
-                    Text {
-                        id: temp
+                    implicitHeight: tableText.implicitHeight + tableText.anchors.margins * 2
 
-                        text: display
-                        color: Color.text
+                    topLeftRadius: column === 0 ? 5 : 0
+                    bottomLeftRadius: topLeftRadius
+                    topRightRadius: column === tableView.columns - 1 ? 5 : 0
+                    bottomRightRadius: topRightRadius
+
+                    Rectangle {
+                        id: border
+                        visible: column !== 0
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        width: 1
+
+                        color: Color.border
                     }
 
 
+                    Text {
+                        id: tableText
+
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: border.right
+                        anchors.right: parent.right
+                        anchors.margins: 5
+
+                        text: display
+                        color: Color.text
+                        elide: Text.ElideRight
+                    }
                 }
             }
         }
     }
 }
-
-
-
-                // columnWidthProvider: function(asdf){
-                //     console.log("---")
-                //
-                //     // {
-                //     //     "columnsToCheck": 1 // every column which isn't know to be to wide
-                //     //     "remainingWidth": width - 22.338 // total with minus each to wide column
-                //     //     "columns": [
-                //     //         {
-                //     //             "column": 1
-                //     //             "implicitWidth": 18.338,
-                //     //             "toWide": false
-                //     //         },
-                //     //         {
-                //     //             "column": 2
-                //     //             "implicitWidth": 22.338,
-                //     //             "toWide": true
-                //     //         },
-                //     //     ]
-                //     // }
-                //
-                //     let columnData = {
-                //         "columnsToCheck": columns,
-                //         "remainingWidth": width,
-                //         "columns": []
-                //
-                //     };
-                //     for (let i = 0; i < columns; i++) {
-                //         let x = implicitColumnWidth(i);
-                //
-                //         // if a column is not loaded then return really small value
-                //         // to be able to get all implicitWidths
-                //         // if (x == -1) {
-                //         //     return 1
-                //         // }
-                //
-                //         columnData.columns.push({
-                //             "column": i,
-                //             "implicitWidth": x,
-                //             "toWide": false
-                //         });
-                //     }
-                //
-                //     console.log(JSON.stringify(columnData))
-                //
-                //     let finish = false;
-                //     while (!finish) {
-                //
-                //         finish = true;
-                //
-                //         let maxColumnSize = columnData.remainingWidth / columnData.columnsToCheck;
-                //
-                //         for (let i = 0; i < columnData.columns.length; i++) {
-                //             let currentColumn = columnData.columns[i];
-                //             if (currentColumn.toWide) {
-                //                 continue;
-                //             }
-                //
-                //             if (currentColumn.implicitWidth > maxColumnSize) {
-                //                 columnData.columns[i].toWide = true;
-                //                 columnData.remainingWidth - currentColumn.implicitWidth;
-                //                 columnData.columnsToCheck--;
-                //                 finish = false;
-                //             }
-                //         }
-                //     }
-                //
-                //
-                //     console.log("---")
-                //     if (columnData.columns[asdf].toWide) {
-                //         console.log("fort")
-                //         return columnData.columns[asdf].implicitWidth
-                //     } else {
-                //         console.log("hi")
-                //
-                //         return columnData.remainingWidth / columnData.columnsToCheck
-                //     }
-                //
-                // }
