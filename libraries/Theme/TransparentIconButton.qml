@@ -19,6 +19,10 @@ Rectangle {
     Image {
         anchors.fill:parent
         anchors.margins: 2
+
+        sourceSize.width: 24
+        sourceSize.height: 24
+
         id: image
     }
 

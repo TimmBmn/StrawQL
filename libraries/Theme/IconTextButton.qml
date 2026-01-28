@@ -27,6 +27,9 @@ Rectangle {
         Image {
             id: image
 
+            Layout.preferredWidth: 24
+            Layout.preferredHeight:24
+
             Layout.topMargin: parent.spacing
             Layout.bottomMargin: parent.spacing
             Layout.leftMargin: parent.spacing
