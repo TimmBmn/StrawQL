@@ -61,7 +61,8 @@ ApplicationWindow {
                 if (backend.filepath == "") {
                     saveDialog.open()
                 } else {
-                    backend.save_file("")
+                    var response = backend.save_file("");
+                    toastManager.simple_toast(response["type"], response["message"]);
                 }
 
             }

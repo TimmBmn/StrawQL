@@ -129,7 +129,8 @@ class Backend(QObject):
         else:
             filepath = QUrl(path).toLocalFile()
 
-        self.database.connection.backup(Database(filepath).connection)
+        save_database = Database(filepath)
+        self.database.connection.backup(save_database.connection)
 
         if not self.file_loaded:
             self.m_filepath = filepath
