@@ -238,7 +238,7 @@ if __name__ == "__main__":
     engine.rootContext().setContextProperty("backend", backend)
     engine.rootContext().setContextProperty("table", backend.m_table_model)
 
-    engine.addImportPath(CURRENT_DIRECTORY / "libraries")
+    engine.addImportPath(CURRENT_DIRECTORY / "../libraries")
     engine.load(QUrl.fromLocalFile(CURRENT_DIRECTORY / "main.qml"))
     if not engine.rootObjects():
         sys.exit(-1)

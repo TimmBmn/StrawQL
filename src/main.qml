@@ -48,7 +48,7 @@ ApplicationWindow {
         IconTextButton {
             visible: !showSchema
             text: "Datenbank Schema anzeigen"
-            icon: `qrc:/icons/reset_${Color.currentMode}.svg`
+            icon: `qrc:/icons/table_${Color.currentMode}.svg`
 
             onClicked: {
                 showSchema = true
@@ -59,7 +59,7 @@ ApplicationWindow {
         IconTextButton {
             visible: showSchema
             text: "Datenbank Schema verbergen"
-            icon: `qrc:/icons/reset_${Color.currentMode}.svg`
+            icon: `qrc:/icons/table_${Color.currentMode}.svg`
 
             onClicked: showSchema = false
         }
