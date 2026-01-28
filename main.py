@@ -113,12 +113,12 @@ class Backend(QObject):
 
         filepath = path.toLocalFile()
         if not os.path.exists(filepath):
-            return {"type": "error", "message": "Selected File does not exist"}
+            return {"type": "error", "message": "Angewählte Datei exestiert nicht"}
 
         return (
-            {"type": "success", "message": "Database loaded"}
+            {"type": "success", "message": "Datenbank geladen"}
             if self.internal_load_file(filepath)
-            else {"type": "error", "message": "Could not load database"}
+            else {"type": "error", "message": "Datenbank konnte nicht geladen werden"}
         )
 
     @Slot(str, result=dict)
@@ -134,7 +134,7 @@ class Backend(QObject):
         if not self.file_loaded:
             self.m_filepath = filepath
             self.filepath_changed.emit()
-        return {"type": "success", "message": "Database saved"}
+        return {"type": "success", "message": "Datenbank gespeichert"}
 
     @Slot(result=dict)
     def remove_file(self):
@@ -142,35 +142,35 @@ class Backend(QObject):
         self.filepath_changed.emit()
         return {
             "type": "success",
-            "message": "Loaded file removed. Reset database to clear all data",
+            "message": "Geladene Datei entfernt.\nTipp: Datenbank zurücksetzen um alle alten Daten zu löschen",
         }
 
     @Slot(result=dict)
     def reset_database(self):
         if self.file_loaded:
             return (
-                {"type": "success", "message": "Restored to loaded database"}
+                {"type": "success", "message": "Datenbank zur geladenen zurückgesetzt"}
                 if self.internal_load_file(self.m_filepath)
                 else {
                     "type": "error",
-                    "message": "Could not load and thereby restore to database",
+                    "message": "Fehler beim zurücksetzen zur geladenen Datenbank. Geladene Datenbank konnte nicht geladen werden",
                 }
             )
         else:
             self.database = Database()
-            return {"type": "success", "message": "Reset Database"}
+            return {"type": "success", "message": "Datenbank zurückgesetzt"}
 
     @Slot(str, result=dict)
     def do_query(self, query: str):
         cursor = self.database.connection.cursor()
 
         if query is None or query == "":
-            return {"type": "error", "message": "Empty Query"}
+            return {"type": "error", "message": "Leere Abfrage"}
 
         try:
             cursor.execute(query)
             query_data = cursor.fetchall()
-        except sqlite3.OperationalError as e:
+        except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
             self.database.connection.rollback()
             return {"type": "error", "message": f"Error: {e}"}
         finally:
@@ -184,9 +184,9 @@ class Backend(QObject):
                 [x for x in query_data],
             )
 
-        message = "Success!"
+        message = "Erfolg!"
         if cursor.rowcount != -1:
-            message += f" Affected rows: {cursor.rowcount}"
+            message += f" Veränderte Zeilen: {cursor.rowcount}"
 
         return {
             "type": "success",
