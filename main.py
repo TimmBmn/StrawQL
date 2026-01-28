@@ -79,6 +79,7 @@ class TableModel(QAbstractTableModel):
 
 class Backend(QObject):
     filepath_changed = Signal()
+    table_schemas_changed = Signal()
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -86,6 +87,7 @@ class Backend(QObject):
         self.database: Database = Database()
         self.m_table_model: TableModel = TableModel()
         self.m_filepath: str = ""
+        self.m_table_schemas: str = ""
 
     @property
     def file_loaded(self) -> bool:
@@ -194,7 +196,31 @@ class Backend(QObject):
             "message": message,
         }
 
+    @Slot()
+    def refresh_table_schemas(self):
+        cursor = self.database.connection.cursor()
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+        tables = cursor.fetchall()
+
+        output = ""
+
+        for table in tables:
+            table_name = table[0]
+            output += f"Table: {table_name}\n"
+            cursor.execute(f"PRAGMA table_info('{table_name}');")
+            columns = cursor.fetchall()
+            for column in columns:
+                output += f" - Spalte: {column[1]} (Typ: {column[2]})\n"
+
+            output += "\n"
+
+        self.m_table_schemas = output
+        self.table_schemas_changed.emit()
+
     filepath = Property(str, lambda s: s.m_filepath, notify=filepath_changed)
+    table_schemas = Property(
+        str, lambda s: s.m_table_schemas, notify=table_schemas_changed
+    )
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ import Toastify
 ApplicationWindow {
     id: root
 
+    property bool showSchema: false
+
     width: 1024
     height: 600
     visible: true
@@ -42,6 +44,25 @@ ApplicationWindow {
 
         uniformCellSizes: false
         clip: true
+
+        IconTextButton {
+            visible: !showSchema
+            text: "Datenbank Schema anzeigen"
+            icon: `qrc:/icons/reset_${Color.currentMode}.svg`
+
+            onClicked: {
+                showSchema = true
+                backend.refresh_table_schemas()
+            }
+        }
+
+        IconTextButton {
+            visible: showSchema
+            text: "Datenbank Schema verbergen"
+            icon: `qrc:/icons/reset_${Color.currentMode}.svg`
+
+            onClicked: showSchema = false
+        }
 
         IconTextButton {
             text: "Datenbank zurücksetzen"
@@ -167,128 +188,19 @@ ApplicationWindow {
             icon: `qrc:/icons/send_${Color.currentMode}.svg`
 
             onClicked: {
+                showSchema = false
+
                 var response = backend.do_query(query.text);
                 toastManager.simple_toast(response["type"], response["message"]);
             }
         }
 
-        Item {
+        Loader {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.columnSpan: 2
 
-            HorizontalHeaderView {
-                id: horizontalHeader
-
-                anchors.left: tableView.left
-                anchors.top: parent.top
-                clip: true
-
-                syncView: tableView
-                boundsMovement: Flickable.StopAtBounds
-                boundsBehavior: Flickable.StopAtBounds
-
-                delegate: Rectangle {
-                    color: Color.primary
-
-                    implicitHeight: headerText.implicitHeight
-
-                    topLeftRadius: column === 0 ? 5 : 0
-                    bottomLeftRadius: topLeftRadius
-                    topRightRadius: column === tableView.columns - 1 ? 5 : 0
-                    bottomRightRadius: topRightRadius
-
-                    clip: true
-
-                    Text {
-                        id: headerText
-
-                        anchors.fill: parent
-                        horizontalAlignment: Text.AlignHCenter
-
-                        color: Color.text
-                        font.pixelSize: 20
-
-                        text: display
-                    }
-                }
-            }
-
-            TableView {
-                id: tableView
-
-                anchors.left: parent.left
-                anchors.top: horizontalHeader.bottom
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.topMargin: 5
-                clip: true
-
-                model: table
-                rowSpacing: 5
-
-                boundsMovement: Flickable.StopAtBounds
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar {
-                    policy: tableView.contentHeight > tableView.height
-                            ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-
-                }
-                ScrollBar.horizontal: ScrollBar {
-                    policy: tableView.contentWidth > tableView.width
-                            ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                }
-
-
-                columnWidthProvider: (column) => {
-                    return (width - columnSpacing * (columns - 1)) / columns
-                }
-
-                property size dimensions: Qt.size(width, height)
-                onDimensionsChanged: {
-                    // console.log("Dimension changed")
-                }
-
-
-                delegate: Rectangle {
-
-                    color: Color.bg_light
-                    clip: true
-
-                    implicitHeight: tableText.implicitHeight + tableText.anchors.margins * 2
-
-                    topLeftRadius: column === 0 ? 5 : 0
-                    bottomLeftRadius: topLeftRadius
-                    topRightRadius: column === tableView.columns - 1 ? 5 : 0
-                    bottomRightRadius: topRightRadius
-
-                    Rectangle {
-                        id: border
-                        visible: column !== 0
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                        width: 1
-
-                        color: Color.border
-                    }
-
-
-                    Text {
-                        id: tableText
-
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.left: border.right
-                        anchors.right: parent.right
-                        anchors.margins: 5
-
-                        text: display
-                        color: Color.text
-                        elide: Text.ElideRight
-                    }
-                }
-            }
+            source: root.showSchema ? "TableSchema.qml" : "TableDisplay.qml"
         }
     }
 }
