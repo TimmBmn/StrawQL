@@ -189,7 +189,7 @@ ApplicationWindow {
         IconTextButton {
             Layout.preferredHeight: query.height
 
-            text: "Send Query"
+            text: "Abfrage senden"
             icon: `qrc:/icons/send_${Color.currentMode}.svg`
 
             onClicked: {

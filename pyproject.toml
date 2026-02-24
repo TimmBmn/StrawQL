@@ -2,7 +2,7 @@
 name = "StrawQL"
 version = "1.0"
 authors = [
-  { name="Tim Baumann", email="TimBauman2206@gmail.com" },
+  { name="Tim Baumann", email="TimBauman@tuta.com" },
 ]
 description = "Sqlite3 wrapper with Qt Quick GUI"
 dependencies = [
