@@ -172,6 +172,7 @@ ApplicationWindow {
             id: query
 
             Layout.fillWidth: true
+            Layout.minimumHeight: query_button.implicitHeight
             Layout.maximumHeight: implicitHeight * 2
 
             tabStopDistance: 30
@@ -182,11 +183,13 @@ ApplicationWindow {
             background: Rectangle {
                 color: Color.bg
                 radius: 5
-
             }
         }
 
         IconTextButton {
+            id: query_button
+
+            Layout.minimumHeight: implicitHeight
             Layout.preferredHeight: query.height
 
             text: "Abfrage senden"

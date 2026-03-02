@@ -15,6 +15,8 @@ Rectangle {
     color: mouseHandler.containsMouse ? Color.bg_light : Color.bg
     width: container.implicitWidth
     height: container.implicitHeight
+    implicitHeight: container.implicitHeight
+    implicitWidth: container.implicitWidth
     border.width: 1
     border.color: Color.border
 
