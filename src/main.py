@@ -16,6 +16,7 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
+import sql_formatter.core as sql_formatter
 
 import resources_qrc
 
@@ -109,6 +110,10 @@ class Backend(QObject):
         self.m_filepath = filepath
         self.filepath_changed.emit()
         return True
+
+    @Slot(str, result=str)
+    def format_sql(self, query: str):
+        return sql_formatter.format_sql(query)
 
     @Slot(QUrl, result=dict)
     def load_file(self, path: QUrl):

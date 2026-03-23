@@ -175,10 +175,9 @@ ApplicationWindow {
             Layout.minimumHeight: query_button.implicitHeight
             Layout.maximumHeight: implicitHeight * 2
 
-            tabStopDistance: 30
-            wrapMode: TextEdit.Wrap
 
             color: Color.text
+            wrapMode: TextEdit.Wrap
             placeholderText: "Query"
             placeholderTextColor: Color.text_muted
             background: Rectangle {
@@ -201,6 +200,8 @@ ApplicationWindow {
 
                 var response = backend.do_query(query.text);
                 toastManager.simple_toast(response["type"], response["message"]);
+
+                query.text = backend.format_sql(query.text)
             }
         }
 
