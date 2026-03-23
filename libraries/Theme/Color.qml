@@ -11,7 +11,7 @@ Item {
         dark = !dark
     }
 
-    readonly property color bg_dark: dark ? Qt.hsla(0, 0, 0.05, 1) : Qt.hsla(0, 0, 0.90, 1)
+    readonly property color bg_dark: dark ? Qt.hsla(0, 0, 0.05, 1) : Qt.hsla(0, 0, 0.80, 1)
     readonly property color bg: dark ? Qt.hsla(0, 0, 0.15, 1) : Qt.hsla(0, 0, 0.95, 1)
     readonly property color bg_light: dark ? Qt.hsla(0, 0, 0.20, 1) : Qt.hsla(0, 0, 1, 1)
 
@@ -20,5 +20,5 @@ Item {
 
     readonly property color border: dark ? Qt.hsla(0, 0, 0.30, 1) : Qt.hsla(0, 0, 0.70, 1)
 
-    readonly property color primary: dark ? "#43b377" : "#62d98a"
+    readonly property color primary: "#07bc0c"
 }
