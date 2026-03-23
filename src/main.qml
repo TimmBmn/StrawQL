@@ -47,25 +47,6 @@ ApplicationWindow {
         clip: true
 
         IconTextButton {
-            visible: !showSchema
-            text: "Datenbank Schema anzeigen"
-            icon: `qrc:/icons/table_${Color.currentMode}.svg`
-
-            onClicked: {
-                showSchema = true
-                backend.refresh_table_schemas()
-            }
-        }
-
-        IconTextButton {
-            visible: showSchema
-            text: "Datenbank Schema verbergen"
-            icon: `qrc:/icons/table_${Color.currentMode}.svg`
-
-            onClicked: showSchema = false
-        }
-
-        IconTextButton {
             text: "Datenbank zurücksetzen"
             icon: `qrc:/icons/reset_${Color.currentMode}.svg`
 
@@ -214,11 +195,24 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
 
-                text: "Formatieren"
+                text: "Query Formatieren"
                 icon: `qrc:/icons/format_${Color.currentMode}.svg`
 
                 onClicked: {
                     query.text = backend.format_sql(query.text)
+                }
+            }
+
+            IconTextButton {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+
+                text: `Schema ${showSchema ? "anzeigen" : "verbergen"}`
+                icon: `qrc:/icons/table_${Color.currentMode}.svg`
+
+                onClicked: {
+                    showSchema = !showSchema
+                    backend.refresh_table_schemas()
                 }
             }
         }
