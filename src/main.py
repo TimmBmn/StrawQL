@@ -180,14 +180,15 @@ class Backend(QObject):
             cursor.close()
         self.database.connection.commit()
 
-        # SELECT
-        if len(query_data) != 0:
-            self.m_table_model.update(
-                [description[0] for description in cursor.description],
-                [x for x in query_data],
-            )
-
         message = "Erfolg!"
+        data = [x for x in query_data]
+        header_data = (
+            []
+            if cursor.description is None
+            else [description[0] for description in cursor.description]
+        )
+        self.m_table_model.update(header_data, data)
+
         if cursor.rowcount != -1:
             message += f" Veränderte Zeilen: {cursor.rowcount}"
 
