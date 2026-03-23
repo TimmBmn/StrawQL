@@ -142,7 +142,7 @@ ApplicationWindow {
         Text {
             Layout.fillWidth: true
             color: Color.text
-            elide: Text.ElideRight
+            elide: Text.ElideLeft
 
             text: backend.filepath !== "" ? "Geladene Datenkbank: " + backend.filepath : ""
         }
