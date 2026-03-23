@@ -176,6 +176,7 @@ ApplicationWindow {
             Layout.maximumHeight: implicitHeight * 2
 
             tabStopDistance: 30
+            wrapMode: TextEdit.Wrap
 
             color: Color.text
             placeholderText: "Query"
