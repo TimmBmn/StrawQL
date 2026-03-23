@@ -34,9 +34,12 @@ Item {
                 id: headerText
 
                 anchors.fill: parent
+                anchors.leftMargin: 5
+                anchors.rightMargin: 5
                 horizontalAlignment: Text.AlignHCenter
 
                 color: Color.text
+                elide: Text.ElideRight
                 font.pixelSize: 20
 
                 text: display
