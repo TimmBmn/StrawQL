@@ -26,7 +26,7 @@ ApplicationWindow {
         function simple_toast(type, message) {
             toastManager.createMessage(message, {
                 type: type,
-                position: Qt.BottomRightCorner,
+                position: Qt.BottomLeftCorner,
                 theme: Color.dark ? "Dark" : "Light",
                 closeOnClick: true,
                 autoClose: 5000,
