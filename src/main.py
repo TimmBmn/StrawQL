@@ -113,7 +113,7 @@ class Backend(QObject):
 
     @Slot(str, result=str)
     def format_sql(self, query: str):
-        return sql_formatter.format_sql(query)
+        return sql_formatter.format_sql(query) if query != "" else ""
 
     @Slot(QUrl, result=dict)
     def load_file(self, path: QUrl):
