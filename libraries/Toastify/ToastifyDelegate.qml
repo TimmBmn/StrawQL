@@ -70,7 +70,7 @@ Item{
                 sourceSize.width: 24
                 sourceSize.height: 24
                 fillMode: Image.PreserveAspectFit
-                source: `./icons/${type}${theme==="Light" ? "":"-white"}.svg`
+                source: `./icons/${type}.svg`
             }
 
             Label{
@@ -100,7 +100,7 @@ Item{
                 height: 4
                 radius: 2
                 anchors.bottom: parent.bottom
-                color: theme==="Light" ? privateProperty.accent : "#9Cf5f5f5"
+                color: privateProperty.accent
             }
         }
     }
