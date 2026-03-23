@@ -10,7 +10,7 @@ dependencies = [
     "PySide6_Addons==6.10.1",
     "PySide6_Essentials==6.10.1",
     "shiboken6==6.10.1",
-    "sql-formatter==0.6.2",
+    "sqlparse==0.5.5",
 ]
 requires-python = "== 3.14.*"
 readme = "README.md"
