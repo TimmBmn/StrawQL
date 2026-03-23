@@ -8,3 +8,8 @@ Install the dependencies (PySide6)
 ```py
 python src/main.py
 ```
+
+## Add new Icons
+```bash
+pyside6-rcc resources.qrc -o src/resources_qrc.py
+```

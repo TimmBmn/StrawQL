@@ -172,9 +172,7 @@ ApplicationWindow {
             id: query
 
             Layout.fillWidth: true
-            Layout.minimumHeight: query_button.implicitHeight
-            Layout.maximumHeight: implicitHeight * 2
-
+            Layout.minimumHeight: query_buttons.implicitHeight
 
             color: Color.text
             wrapMode: TextEdit.Wrap
@@ -186,22 +184,41 @@ ApplicationWindow {
             }
         }
 
-        IconTextButton {
-            id: query_button
+        ColumnLayout {
+            id: query_buttons
 
-            Layout.minimumHeight: implicitHeight
+            spacing: 5
             Layout.preferredHeight: query.height
+            Layout.maximumHeight: query.height
+            Layout.maximumWidth: implicitWidth
 
-            text: "Abfrage senden"
-            icon: `qrc:/icons/send_${Color.currentMode}.svg`
+            IconTextButton {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
 
-            onClicked: {
-                showSchema = false
+                text: "Abfrage senden"
+                icon: `qrc:/icons/send_${Color.currentMode}.svg`
 
-                var response = backend.do_query(query.text);
-                toastManager.simple_toast(response["type"], response["message"]);
+                onClicked: {
+                    showSchema = false
 
-                query.text = backend.format_sql(query.text)
+                    var response = backend.do_query(query.text);
+                    toastManager.simple_toast(response["type"], response["message"]);
+
+                    query.text = backend.format_sql(query.text)
+                }
+            }
+
+            IconTextButton {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+
+                text: "Formatieren"
+                icon: `qrc:/icons/format_${Color.currentMode}.svg`
+
+                onClicked: {
+                    query.text = backend.format_sql(query.text)
+                }
             }
         }
 
