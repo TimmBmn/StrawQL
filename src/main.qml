@@ -176,6 +176,7 @@ ApplicationWindow {
 
             color: Color.text
             wrapMode: TextEdit.Wrap
+            verticalAlignment: TextEdit.AlignVCenter
             placeholderText: "Query"
             placeholderTextColor: Color.text_muted
             background: Rectangle {
