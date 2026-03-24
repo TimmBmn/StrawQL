@@ -177,7 +177,7 @@ class Backend(QObject):
         try:
             cursor.execute(query)
             query_data = cursor.fetchall()
-        except (sqlite3.OperationalError, sqlite3.IntegrityError) as e:
+        except Exception as e:
             self.database.connection.rollback()
             return {"type": "error", "message": f"Error: {e}"}
         finally:
