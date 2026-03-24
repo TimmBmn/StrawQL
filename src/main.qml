@@ -207,7 +207,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
 
-                text: `Schema ${showSchema ? "anzeigen" : "verbergen"}`
+                text: `Schema ${showSchema ? "verbergen" : "anzeigen"}`
                 icon: `qrc:/icons/table_${Color.currentMode}.svg`
 
                 onClicked: {
