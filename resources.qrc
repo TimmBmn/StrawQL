@@ -16,6 +16,6 @@
     <file>icons/format_light.svg</file>
     <file>icons/format_dark.svg</file>
     <file>icons/favicon.ico</file>
-    <file>fonts/Cousine/CousineNerdFontMono-Bold.ttf</file>
+    <file>fonts/Cousine/CousineNerdFontMono-Regular.ttf</file>
 </qresource>
 </RCC>

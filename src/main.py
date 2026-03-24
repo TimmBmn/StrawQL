@@ -237,7 +237,7 @@ if __name__ == "__main__":
     app = QGuiApplication()
     app.setWindowIcon(QIcon(":/icons/favicon.ico"))
 
-    QFontDatabase.addApplicationFont(":/fonts/Cousine/CousineNerdFontMono-Bold.ttf")
+    QFontDatabase.addApplicationFont(":/fonts/Cousine/CousineNerdFontMono-Regular.ttf")
     app.setFont(QFont("Cousine Nerd Font Mono"))
 
     backend = Backend()
