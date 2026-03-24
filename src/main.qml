@@ -200,6 +200,7 @@ ApplicationWindow {
 
                 onClicked: {
                     query.text = backend.format_sql(query.text)
+                    toastManager.simple_toast("info", "Formatierung durchgeführt!");
                 }
             }
 
