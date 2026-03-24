@@ -52,6 +52,8 @@ ApplicationWindow {
             icon: `qrc:/icons/reset_${Color.currentMode}.svg`
 
             onClicked: {
+                showSchema = false
+
                 var response = backend.reset_database();
                 toastManager.simple_toast(response["type"], response["message"]);
             }
@@ -103,6 +105,8 @@ ApplicationWindow {
                 nameFilters: ["Database (*.db)"]
 
                 onAccepted: {
+                    showSchema = false
+
                     var response = backend.load_file(selectedFile);
                     toastManager.simple_toast(response["type"], response["message"]);
                 }
@@ -116,6 +120,8 @@ ApplicationWindow {
             icon: `qrc:/icons/load_${Color.currentMode}.svg`
 
             onClicked: {
+                showSchema = false
+
                 var response = backend.remove_file();
                 toastManager.simple_toast(response["type"], response["message"]);
             }
