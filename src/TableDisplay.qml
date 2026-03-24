@@ -66,10 +66,6 @@ Item {
             policy: tableView.contentHeight > tableView.height
                     ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
         }
-        ScrollBar.horizontal: ScrollBar {
-            policy: tableView.contentWidth > tableView.width
-                    ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-        }
 
         columnWidthProvider: (column) => {
             return (width - columnSpacing * (columns - 1)) / columns
