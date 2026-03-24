@@ -72,7 +72,7 @@ class TableModel(QAbstractTableModel):
     def columnCount(
         self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()
     ) -> int:
-        return len(self.m_data[0]) if len(self.m_data) != 0 else 0
+        return len(self.m_header_data)
 
 
 class Backend(QObject):
