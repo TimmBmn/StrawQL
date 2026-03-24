@@ -169,9 +169,12 @@ class Backend(QObject):
 
     @Slot(str, result=dict)
     def do_query(self, query: str):
+        # remove the currently shown table
+        self.m_table_model.update([], [])
+
         cursor = self.database.connection.cursor()
 
-        if query is None or query == "":
+        if query == "":
             return {"type": "error", "message": "Leere Abfrage"}
 
         try:
