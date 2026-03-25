@@ -57,7 +57,7 @@ Item {
         anchors.topMargin: 5
         clip: true
 
-        model: table
+        model: table_model
         rowSpacing: 5
 
         boundsMovement: Flickable.StopAtBounds

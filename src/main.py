@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -6,6 +7,7 @@ from pathlib import Path
 import sqlparse
 from PySide6.QtCore import (
     Property,
+    QAbstractListModel,
     QAbstractTableModel,
     QModelIndex,
     QObject,
@@ -21,6 +23,10 @@ from PySide6.QtQml import QQmlApplicationEngine
 import resources_qrc
 
 
+def internal_format_sql(query: str):
+    return sqlparse.format(query, reindent=True, keyword_case="upper")
+
+
 class Database:
     def __init__(self, database_name: str = ":memory:") -> None:
         self.connection = sqlite3.connect(database_name)
@@ -28,6 +34,51 @@ class Database:
 
     def __del__(self):
         self.connection.close()
+
+
+class HistoryModel(QAbstractListModel):
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+
+        self.MAX_NUMBER_OF_ENTRIES: int = 3
+        self.m_data: list[str] = []
+
+    def data(
+        self,
+        index: QModelIndex | QPersistentModelIndex,
+        role: int = Qt.ItemDataRole.DisplayRole,
+    ):
+        return self.m_data[index.row()]
+
+    def rowCount(
+        self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()
+    ) -> int:
+        return len(self.m_data)
+
+    def append(self, data: str):
+        data = data.replace("\n", " ")
+        data = re.sub(" +", " ", data)
+
+        self.beginResetModel()
+
+        if data in self.m_data:
+            self.m_data.remove(data)
+
+        self.m_data.insert(0, data)
+        while len(self.m_data) > self.MAX_NUMBER_OF_ENTRIES:
+            self.m_data.pop()
+
+        self.endResetModel()
+
+    @Slot(int)
+    def remove(self, index: int):
+        self.beginResetModel()
+        self.m_data.pop(index)
+        self.endResetModel()
+
+    @Slot(int)
+    def copy_to_clipboard(self, index: int):
+        QGuiApplication.clipboard().setText(internal_format_sql(self.m_data[index]))
 
 
 class TableModel(QAbstractTableModel):
@@ -84,6 +135,7 @@ class Backend(QObject):
 
         self.database: Database = Database()
         self.m_table_model: TableModel = TableModel()
+        self.m_history_model: HistoryModel = HistoryModel()
         self.m_filepath: str = ""
         self.m_table_schemas: str = ""
 
@@ -110,9 +162,7 @@ class Backend(QObject):
 
     @Slot(str, result=str)
     def format_sql(self, query: str):
-        return sqlparse.format(
-            sqlparse.format(query, reindent=True, keyword_case="upper")
-        )
+        return internal_format_sql(query)
 
     @Slot(QUrl, result=dict)
     def load_file(self, path: QUrl):
@@ -195,6 +245,7 @@ class Backend(QObject):
             else [description[0] for description in cursor.description]
         )
         self.m_table_model.update(header_data, data)
+        self.m_history_model.append(query)
 
         if cursor.rowcount != -1:
             message += f" Veränderte Zeilen: {cursor.rowcount}"
@@ -244,7 +295,8 @@ if __name__ == "__main__":
     engine = QQmlApplicationEngine()
 
     engine.rootContext().setContextProperty("backend", backend)
-    engine.rootContext().setContextProperty("table", backend.m_table_model)
+    engine.rootContext().setContextProperty("table_model", backend.m_table_model)
+    engine.rootContext().setContextProperty("history_model", backend.m_history_model)
 
     engine.addImportPath(CURRENT_DIRECTORY / "../libraries")
     engine.load(QUrl.fromLocalFile(CURRENT_DIRECTORY / "main.qml"))

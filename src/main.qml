@@ -21,13 +21,22 @@ ApplicationWindow {
 
     color: Color.bg_dark
 
+    function doQuery(query_string) {
+        showSchema = false
+
+        var response = backend.do_query(query_string);
+        toastManager.simple_toast(response["type"], response["message"]);
+
+        query.text = backend.format_sql(query_string)
+    }
+
     Toastify {
         id: toastManager
 
         function simple_toast(type, message) {
             toastManager.createMessage(message, {
                 type: type,
-                position: Qt.BottomLeftCorner,
+                position: Qt.BottomRightCorner,
                 theme: Color.dark ? "Dark" : "Light",
                 closeOnClick: true,
                 autoClose: 5000,
@@ -188,14 +197,7 @@ ApplicationWindow {
                 text: "Abfrage senden"
                 icon: `qrc:/icons/send_${Color.currentMode}.svg`
 
-                onClicked: {
-                    showSchema = false
-
-                    var response = backend.do_query(query.text);
-                    toastManager.simple_toast(response["type"], response["message"]);
-
-                    query.text = backend.format_sql(query.text)
-                }
+                onClicked: root.doQuery(query.text)
             }
 
             IconTextButton {
@@ -231,6 +233,57 @@ ApplicationWindow {
             Layout.columnSpan: 2
 
             source: root.showSchema ? "TableSchema.qml" : "TableDisplay.qml"
+        }
+
+        Rectangle {
+            visible: history_repeater.count !== 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: 1
+            Layout.columnSpan: 2
+
+            color: Color.border
+        }
+
+        Column {
+            Layout.fillWidth: true
+            Layout.columnSpan: 2
+            spacing: 1
+
+            Repeater {
+                id: history_repeater
+                model: history_model
+                delegate: RowLayout {
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+
+                    TransparentIconButton {
+                        icon: `qrc:/icons/delete_${Color.currentMode}.svg`
+                        onClicked: history_model.remove(index)
+                    }
+
+                    TransparentIconButton {
+                        icon: `qrc:/icons/send_${Color.currentMode}.svg`
+                        onClicked: root.doQuery(display)
+                    }
+
+                    TransparentIconButton {
+                        icon: `qrc:/icons/copy_${Color.currentMode}.svg`
+                        onClicked: {
+                            history_model.copy_to_clipboard(index)
+                            toastManager.simple_toast("info", "Text in die Zwischenablage kopiert!");
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        text: display
+                        color: Color.text
+                        elide: Text.ElideRight
+                    }
+                }
+            }
         }
     }
 }

@@ -9,10 +9,14 @@
     <file>icons/save_light.svg</file>
     <file>icons/send_dark.svg</file>
     <file>icons/send_light.svg</file>
+    <file>icons/copy_dark.svg</file>
+    <file>icons/copy_light.svg</file>
     <file>icons/reset_dark.svg</file>
     <file>icons/reset_light.svg</file>
     <file>icons/table_dark.svg</file>
     <file>icons/table_light.svg</file>
+    <file>icons/delete_dark.svg</file>
+    <file>icons/delete_light.svg</file>
     <file>icons/format_light.svg</file>
     <file>icons/format_dark.svg</file>
     <file>icons/favicon.ico</file>
