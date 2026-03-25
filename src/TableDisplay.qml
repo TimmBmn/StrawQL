@@ -21,7 +21,7 @@ Item {
             color: Color.primary
 
             implicitWidth: 1 // silence warning
-            implicitHeight: headerText.implicitHeight
+            implicitHeight: headerText.implicitHeight + headerText.anchors.margins * 2
 
             topLeftRadius: column === 0 ? 5 : 0
             bottomLeftRadius: topLeftRadius
@@ -34,8 +34,7 @@ Item {
                 id: headerText
 
                 anchors.fill: parent
-                anchors.leftMargin: 5
-                anchors.rightMargin: 5
+                anchors.margins: 2
                 horizontalAlignment: Text.AlignHCenter
 
                 color: Color.text
